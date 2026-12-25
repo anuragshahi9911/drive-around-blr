@@ -1,0 +1,66 @@
+/** Makes every sound that is worked out rather than recorded, in a worker, so the page never waits for it.
+ *  No DOM in here. Loops come out at .1 RMS, single strokes at .8 peak; the mix is set where they are played. */
+import { R } from './rates'; import { street } from './street'; import { add, each, buf, burst, drift, echo, engine, env, eq, floor, gliss, mul, peak, pink, rand, reed, ring, rms, seam, sing, TAU, white, type Sound } from './raw'; export { PER_M, R } from './rates';
+type F = Float32Array;
+
+export const make: Record<string, () => Sound> = { ...street,
+  // --- raw material
+  pink: () => { const g = rand(1), h = rand(2); return rms(.1, seam(pink(9, g)), seam(pink(9, h))); },
+  hiss: () => rms(.1, seam(eq(white(6, rand(3)), 'hp', 300))),
+  /** Air tearing past two ears: low rumble that comes and goes on its own in each. */
+  wind: () => { const c = [5, 6].map(k => { const g = rand(k), x = add(eq(pink(13, g), 'lp', 900, .6), eq(eq(pink(13, g), 'lp', 170, .8), 'lp', 260), 0, 2.2); mul(x, drift(13, 5, g), .35, 1); mul(x, drift(13, .7, g), .6, 1); return seam(x, .6); }); return rms(.1, ...c); },
+  /** Wind in the rain trees: a dry hiss made of thousands of leaves ticking on each other. */
+  leaves: () => { const c = [11, 12].map(k => { const g = rand(k), s = 16, x = eq(eq(pink(s, g), 'bp', 2300, .45), 'hp', 700); mul(x, drift(s, 9, g), .55, 1); mul(x, drift(s, .32, g), .25, 1); const swell = drift(s, .32, g); for (let q = 0; q < 5200; q++) { const t = g() * s, i = t * R | 0, f = 2600 + g() * 4200, a = .1 * g() * g() * swell[Math.min(i, swell.length - 1)]; for (let j = 0; j < 190 && i + j < x.length; j++) x[i + j] += a * Math.sin(TAU * f * j / R) * Math.exp(-j / 42); } return seam(eq(x, 'lp', 9000), 1); }); return rms(.1, ...c); },
+  // --- the long layers under everything, worked out: no two minutes of a city are alike, so they only have to be long and even
+  /** The city from everywhere at once: a low even roar, engines that come up and go down again far off, now and then a horn behind ten rows of houses. */
+  city: () => { const c = [131, 132].map(k => { const g = rand(k), s = 21, x = eq(eq(pink(s, g), 'lp', 380, .6), 'hp', 45); mul(x, drift(s, .35, g), .6, 1); add(x, rms(.012, mul(eq(pink(s, g), 'bp', 1100, .5), drift(s, .8, g), .3, 1))[0]); rms(.08, x); for (let q = 0; q < 13; q++) { const len = 2 + g() * 3, f = 62 + g() * 70, up = 1.2 + g() * .7; add(x, eq(env(gliss(len, t => f * (1 + (up - 1) * Math.sin(Math.PI * t / len)), [1, .7, .5, .35, .3, .2]), len * .45, len * .5), 'lp', 420), g() * (s - len), .012 + g() * .02); } for (let q = 0; q < 9; q++) { const f = [392, 405, 440, 466, 311][g() * 5 | 0], len = .1 + g() * .3, y = buf(len + .5), o = eq(env(gliss(len, () => f, [1, .8, .7, .5, .4]), .02, .05), 'lp', 900); for (const [d, l] of [[0, 1], [.09, .6], [.21, .4], [.34, .2]]) add(y, o, d, l); add(x, y, g() * (s - 1.2), .008 + g() * .014); } return seam(x, 1); }); return rms(.1, ...c); },
+  /** A road of eight lanes a few houses away: tyres and engines that melt into one, with the swell of each one that is near. */
+  roar: () => { const c = [135, 136].map(k => { const g = rand(k), s = 19, x = eq(eq(pink(s, g), 'bp', 420, .35), 'hp', 50); rms(.07, x); for (let q = 0; q < 24; q++) { const len = 1.4 + g() * 2.6, y = eq(pink(len, g), 'bp', 480 + g() * 900, .6), at = g() * (s - len), big = g() < .25; for (let i = 0; i < y.length; i++) { const u = i / y.length; y[i] *= Math.sin(Math.PI * u) ** 2; } rms(1, y); add(x, y, at, .015 + g() * .035); const f = big ? 48 + g() * 20 : 90 + g() * 90; add(x, env(gliss(len, t => f * (1.06 - .12 * t / len), [1, .8, .5, .45, .3, .2, .15]), len * .45, len * .5), at, (big ? .03 : .012) * (.5 + g())); } return seam(x, 1); }); return rms(.1, ...c); },
+  /** Crickets after dark. */
+  crickets: () => { const c = [138, 139].map(k => { const g = rand(k), s = 12, x = buf(s); for (let q = 0; q < 7; q++) { const f = 3900 + g() * 1500, beat = .36 + g() * .3, n = 3 + (g() * 3 | 0), a = .1 + g() * g(), w = env(gliss(.026, () => f, [1, .08]), .006, .012); for (let t = g() * beat; t < s - .3; t += beat * (.96 + g() * .08)) for (let j = 0; j < n; j++) add(x, w, t + j * .034, a); } add(x, rms(.01, mul(eq(white(s, g), 'bp', 5200, 3), drift(s, 1.5, g), .5, 1))[0]); return seam(x, .4); }); return rms(.1, ...c); },
+  /** Somebody's lunch: a pressure cooker lets go behind a kitchen window. */
+  cooker: () => { const g = rand(141), s = 3.4, d = drift(s, 19, g), x = gliss(s, t => 2350 + 420 * Math.min(1, t / .5) + 60 * d[Math.min(d.length - 1, t * R | 0)], [1, .3, .1]), h = eq(white(s, g), 'hp', 3000); mul(x, drift(s, 27, g), .5, 1); add(x, h, 0, .9); each(h, t => Math.min(1, t / .35) * Math.min(1, Math.max(0, (s - t) / .5))); return [peak(mul(x, h))]; },
+  // --- surroundings
+  canyon: () => echo(1.6, 21, [[.029, .9, -.8], [.099, .62, .9], [.128, .5, -.7], [.157, .4, .8], [.227, .3, -.8], [.256, .24, .7], [.355, .17, -.6], [.384, .13, .7], [.51, .09, .5]], .05, .03, 1.5, 4200),
+  row: () => echo(.9, 23, [[.024, .8, -.7], [.071, .42, .8], [.095, .3, -.6], [.143, .16, .6]], .045, .02, .7, 5200),
+  open: () => echo(2.8, 25, [[.19, .25, -.5], [.31, .3, .7], [.52, .2, -.8], [.86, .12, .6]], .02, .08, 2.6, 1900),
+  under: () => echo(2.2, 27, [[.012, .8, -.3], [.021, .7, .5], [.034, .62, -.6], [.052, .5, .6], [.078, .4, -.4], [.11, .3, .3]], .075, .012, 1.9, 2600, [150, 8]),
+  // --- floors
+  walk: () => { const g = rand(31); return floor(31, g, put => { for (let k = 0; k < 48; k++) { const d = .8 + g() * .35, a = k * 44 / 48; put(a, d, .024); put(a + .004, d * .55, .0045); if (g() < .12) put(a + .2 + g() * .5, .5, .05); } }, .05); },
+  brick: () => { const g = rand(33); return floor(33, g, put => { for (let k = 0; k < 420; k++) put(k * 44 / 420, .35 + g() * .65, .014 + g() * .01); }, .14); },
+  planks: () => { const g = rand(35); return floor(35, g, put => { for (let k = 0; k < 293; k++) { const loose = g() < .14 ? 1.7 : 1; put(k * 44 / 293, (.4 + g() * .5) * loose, .03); if (loose > 1) put(k * 44 / 293 + .03, .6, .006); } }, .07); },
+  crunch: () => { const g = rand(37), x = buf(6); for (let k = 0; k < 9000; k++) { const i = g() * x.length | 0, f = 900 + g() * 4600, a = g() ** 3, d = 20 + g() * 90; for (let j = 0; j < d * 5 && i + j < x.length; j++) x[i + j] += a * Math.sin(TAU * f * j / R) * Math.exp(-j / d); } add(x, eq(pink(6, g), 'bp', 700, .6), 0, 1.4); return rms(.1, seam(x)); },
+  // --- the scooter's own noises
+  rattle: () => { const g = rand(41), x = buf(4); for (let k = 0; k < 74; k++) add(x, ring(.09, [[2140 + g() * 90, .5, .05], [3320 + g() * 200, .6, .04], [5100 + g() * 300, .35, .025], [780, .5, .03]], g, .5, 5000), g() * 3.85, .2 + g() * .8); return rms(.1, seam(x, .1)); },
+  thump: () => { const g = rand(43), x = ring(.5, [[62, 1, .22], [97, .8, .16], [168, .5, .1], [410, .16, .05]], g, .8, 700, .002); add(x, ring(.2, [[2200, .10, .06], [3400, .10, .05], [820, .16, .06]], g, .2), .018); add(x, ring(.2, [[2250, .06, .05], [3300, .05, .05]], g, .1), .071); return [peak(x)]; },
+  bang: () => { const g = rand(44), x = ring(.7, [[48, 1, .3], [81, .9, .24], [142, .6, .16], [356, .3, .08], [610, .2, .06]], g, 1.4, 1400, .001); for (let k = 0; k < 7; k++) add(x, ring(.16, [[2050 + g() * 300, .2, .08], [3350 + g() * 300, .2, .06], [5200, .1, .04]], g, .3), .012 + k * k * .006 + g() * .01, .7 / (1 + k * .5)); return [peak(x)]; },
+  scuff0: () => scuff(45), scuff1: () => scuff(46), scuff2: () => scuff(47),
+  squeal: () => { const g = rand(48), s = 3, d = drift(s, 11, g), e = drift(s, 26, g), x = gliss(s, t => 2140 + 55 * d[t * R | 0] + 14 * Math.sin(TAU * 31 * t), [1, .32, .4, .1]); mul(x, e, .35, 1); add(x, eq(white(s, g), 'bp', 2700, 2), 0, .5); return rms(.1, seam(x, .1)); },
+  // --- running into things
+  wall: () => { const g = rand(51), x = ring(.6, [[74, 1, .16], [121, .9, .13], [230, .5, .09], [505, .3, .05]], g, 2, 1500, .0008); add(x, eq(eq(burst(.32, g, .004, .07), 'bp', 1500, .5), 'hp', 400), .008, .8); add(x, ring(.12, [[1450, .3, .05], [2600, .25, .04]], g, .4), .03, .8); add(x, ring(.12, [[1700, .2, .05]], g, .4), .115, .5); return [peak(x)]; },
+  car: () => { const g = rand(53), x = ring(1, [[58, 1, .2], [92, 1, .22], [187, .9, .3], [263, .7, .26], [391, .55, .22], [566, .4, .18], [845, .22, .12]], g, 1.6, 2200, .0012); for (let k = 0; k < 9; k++) add(x, ring(.15, [[3100 + g() * 2600, .16, .06], [4700 + g() * 2500, .12, .04]], g, .1, 7000), .02 + g() * .16, 1 - k * .07); return [peak(x)]; },
+  tree: () => { const g = rand(55), x = ring(.6, [[132, 1, .11], [214, .9, .09], [388, .7, .06], [640, .5, .045], [1080, .25, .03]], g, 1.2, 2400, .0006), r = eq(burst(.6, g, .06, .16), 'bp', 3400, .5); mul(r, drift(.6, 40, g), .1, 1); add(x, r, .03, .6); return [peak(x)]; },
+  pole: () => { const g = rand(57), x = ring(1.7, [[311, .7, .8], [318, .4, .7], [842, 1, 1.15], [851, .5, 1], [1618, .7, .8], [2615, .5, .5], [3790, .35, .32], [5230, .2, .2], [88, .8, .1]], g, 1, 6000, .0003); add(x, ring(.4, [[848, .3, .25], [1625, .3, .2], [2600, .3, .15]], g, .4), .052, .5); return [peak(x)]; },
+  tin: () => { const g = rand(59), x = ring(.8, [[143, 1, .2], [402, .8, .25], [631, .7, .24], [1190, .5, .2], [2280, .4, .14], [3710, .25, .1]], g, 1.2, 4000, .0005); for (let k = 1; k < 7; k++) add(x, ring(.25, [[420 + g() * 80, .5, .1], [1210 + g() * 90, .5, .1], [2350 + g() * 400, .5, .07]], g, .5), .05 * k + g() * .04, .7 ** k); return [peak(x)]; },
+  soft: () => { const g = rand(61), x = ring(.35, [[70, 1, .12], [118, .7, .09]], g, .5, 500, .004); add(x, eq(burst(.3, g, .02, .06), 'bp', 900, .6), .01, .35); return [peak(x)]; },
+  // --- traffic
+  four: () => engine(71, 4, .22, 62, 900),
+  trolley: () => { const g = rand(75), s = 4, x = sing(s, g, [[97, .5, 14], [194, .6, 20], [388, .3, 24], [612, .45, 30], [1224, .2, 30]]), h = eq(eq(white(s, g), 'hp', 2600), 'pk', 5200, 1.2, 8); mul(h, drift(s, 23, g), .25, 1); for (let k = 0; k < 9; k++) { const t = g() * 3.8 * R | 0; for (let i = 0; i < 900; i++) h[t + i] *= 1 + 4 * Math.exp(-i / 200); } add(x, eq(pink(s, g), 'lp', 500), 0, .9); rms(.07, h); add(x, h); return rms(.1, seam(x, .2)); },
+  alarm: () => { const x = buf(6.4); for (let k = 0; k < 8; k++) add(x, reed(.4, [410, 516], rand(85), .01, .03, 2400, .5), k * .8); return [peak(x, .8)]; },
+  /** The two notes of an ambulance that is stuck in traffic somewhere. */
+  siren: () => { const x = buf(12); for (let k = 0; k < 12; k++) add(x, reed(.98, [k & 1 ? 587 : 784], rand(86), .03, .05, 1500, .8, .01), k); return [peak(env(x, 1.2, 2), .8)]; },
+  /** The bell in the porch of a temple, struck by hand: small, bright, long. */
+  temple: () => { const g = rand(95), f = 612; return [peak(ring(4.5, [[f, 1, 4.2], [f * 1.004, .5, 4], [f * 2.02, .8, 2.6], [f * 2.76, .6, 1.8], [f * 4.07, .4, 1.1], [f * 5.43, .3, .7], [f * 7.1, .15, .4]], g, .5, 6000, .0008), .8)]; },
+  /** The koel, hidden in a tree: the same two notes sliding up, again and again, each time higher and harder, then nothing. */
+  koel0: () => koel(111, 7), koel1: () => koel(112, 5), koel2: () => koel(113, 9),
+  /** Mynas and bulbuls quarrelling in a hedge. */
+  myna: () => { const g = rand(117), x = buf(2.6); let t = .05; for (let k = 0; t < 2.2; k++) { const f = 1500 + g() * 1900, up = (g() - .4) * 900, len = .06 + g() * .12, rough = g() < .35; add(x, env(gliss(len, u => f + up * u / len + (rough ? 160 * Math.sin(TAU * 74 * u) : 0), [1, .3, .12]), .008, .03), t, .4 + g() * .6); t += len + .02 + g() * (g() < .2 ? .35 : .07); } return [peak(x)]; },
+  // --- three wheels and two: one big soft thump at a time, a tin body that rattles along, a lighter and faster one
+  auto: () => { const g = rand(121), x = engine(121, 2, .3, 84, 1500, .5)[0], s = x.length / R, w = buf(s); for (let k = 0; k < 60; k++) add(w, ring(.07, [[640 + g() * 160, .6, .03], [1480 + g() * 300, .5, .025], [2900 + g() * 600, .3, .015]], g, .5, 3500), g() * (s - .1), .2 + g() * .8); rms(.035, w); return rms(.1, add(x, w)); },
+  bike: () => engine(122, 2, .16, 104, 2200, .25), bullet: () => engine(123, 1, .22, 58, 1100, .2),
+};
+/** One bird, `n` calls. */
+function koel(seed: number, n: number): Sound { const g = rand(seed), x = buf(n * .62 + .6), top = 960 + g() * 140; for (let k = 0; k < n; k++) { const u = k / (n - 1), a = top * (.74 + .3 * u), one = add(env(gliss(.13, t => a * (.86 + .1 * t / .13), [1, .1, .02]), .03, .04), buf(.01)), two = env(gliss(.3, t => a * (1 + .34 * Math.min(1, t / .16) - .1 * Math.max(0, (t - .2) / .1)), [1, .16, .05]), .03, .09); add(x, one, k * .62, .35 + .4 * u); add(x, two, k * .62 + .13, .5 + .5 * u); } return [peak(x)]; }
+function scuff(seed: number): Sound { const g = rand(seed), x = eq(eq(burst(.34, g, .05, .075), 'bp', 1500 + g() * 500, .7), 'hp', 350); mul(x, drift(.34, 70, g), .3, 1); add(x, ring(.2, [[92, 1, .07], [170, .6, .05]], g, .4, 900, .002), 0, .45); return [peak(x, .8)]; }
+
+if (typeof (globalThis as any).document === 'undefined') (globalThis as any).onmessage = (e: MessageEvent) => { const { name, id } = e.data; if (!make[name]) throw new Error(`there is no sound called ${name}`); const c = make[name](); (globalThis as any).postMessage({ name, id, c }, c.map((x: F) => x.buffer)); };

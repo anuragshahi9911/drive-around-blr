@@ -1,0 +1,42 @@
+name: Something on my street is wrong or missing
+description: No code needed. A place and one sentence are enough.
+title: "Street: "
+labels: ["my-street"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nobody knows your street better than you. Thank you for telling us.
+
+        **This is public: anybody can read it.** Please don't say where you live, and leave out names and private details of people and their homes.
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The area and the nearest corner, or an OpenStreetMap link, or coordinates.
+      placeholder: "Indiranagar, 100 Feet Road at 12th Main (or 12.9702, 77.6406)"
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or missing in the game?
+      placeholder: "The road is one-way in the game. / There is a wall across the lane. / The name on the sign is misspelt."
+    validations: { required: true }
+  - type: textarea
+    id: really
+    attributes:
+      label: What is it really like?
+      placeholder: "It is two-way, with a divider and a row of rain trees."
+    validations: { required: true }
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures (if you have some)
+      description: Only photos you took yourself, without faces or number plates. A picture from the game helps too. Please copy nothing from Google Maps or Street View, neither pictures nor text.
+  - type: checkboxes
+    id: sure
+    attributes:
+      label: Before you send it
+      options:
+        - label: There are no private details about people or homes in this, and any photo is my own. Nothing is copied from Google Maps or Street View.
+          required: true

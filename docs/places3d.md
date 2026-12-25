@@ -1,0 +1,8 @@
+# Places and metro (HSR Layout, Bellandur)
+- `pipeline/x_places3d.py` (after `s4_buildings.py`, `x_bridges.py`): where things stand, outlines, heights, which side looks at the street -> `public/places3d/places.json`, `signs.webp` (all letters, one picture), `src/features/places3d/taken.json`. Needs `raw/blr/rail_wide.pq` (tracks beyond the box) and a Kannada font (path in `letters()`).
+- `src/features/places3d`: `kit.ts`, `material.ts`, `parts.ts` are copies of the landmarks' ones (plus `TEXT`: letters out of `signs.webp`). `list.ts`: `kind` -> builder. `index.ts`: `KIND` distances of the levels, `hide` = not drawn beyond.
+  - `town.ts` BDA Complex, HSR Club, police stations, shop on 27th Main, milk booths, petrol bunks, arches; `office.ts` tech parks (five looks); `hanuman.ts`; `shore.ts` lakes; `metro.ts` viaduct and stations.
+- World is mirrored: `text()` turns letters back to front.
+- Metro: piers = the map's `bridge_support` points; gaps over 62 m are filled every 28 m beside the lanes. Rail 10.6 m over the ground, 6.9 m over road decks, 3 % at most. Stations on the Blue Line = runs of six or more spans of 17.5 to 22.6 m (checked: the satellite's outlines have houses exactly there); Agara and Ibblur are named by the map, HSR Layout, Bellandur and Kadubeesanahalli by the order of the line. They are drawn as still being built (`wip`). Yellow Line stations are the map's own.
+- What is only general knowledge: the looks of all models, colours, the statue's pose. No brand marks; names in plain letters.
+- Buildings in `taken.json` are drawn here; walls also block the scooter (`wallsolid`).

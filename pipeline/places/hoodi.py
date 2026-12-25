@@ -1,0 +1,10 @@
+"""Hoodi and International Tech Park by hand. Outlines, storeys and places: the map; pale panels with blue-green glass and the round glass roofs: general knowledge, simplified."""
+exec(compile(open(os.path.join(HERE, 'places', '_belt.py'), encoding='utf8').read(), '_belt.py', 'exec'))
+for n, la, lo, ar, h, d in [('Explorer', 12.98563, 77.73467, 6000, 50, [(12.9868, 77.7347), (12.9860, 77.7347)]), ('Innovator', 12.98590, 77.73590, 2000, 50, [(12.9868, 77.7359), (12.9859, 77.7365)]), ('Creator', 12.98534, 77.73649, 3000, 29, [(12.9861, 77.7364)]), ('Discoverer', 12.98595, 77.73682, 1200, 57, [(12.9865, 77.7374), (12.9861, 77.7363)]), ('Navigator', 12.98663, 77.73767, 2000, 45, [(12.9868, 77.7371)])]: own(f'International Tech Park, {n}', la, lo, 'itpl', d, area=ar, h=h, sign=sign(n.upper() if n not in ('Explorer', 'Navigator') else 'INTERNATIONAL TECH PARK', 'crown', '' if n not in ('Explorer', 'Navigator') else 'ಇಂಟರ್ನ್ಯಾಷನಲ್ ಟೆಕ್ ಪಾರ್ಕ್'))
+own('Park Square Mall', 12.98699, 77.73642, 'beltmall', [(12.9864, 77.7363), (12.9870, 77.7373)], area=3000, h=22, look='square', sign=sign('PARK SQUARE', 'crown', 'ಪಾರ್ಕ್ ಸ್ಕ್ವೇರ್'), letters=MALLS())
+own('Nexus Shantiniketan', 12.98959, 77.72813, 'beltmall', [(12.9883, 77.7281), (12.9896, 77.7270)], area=6000, h=27, look='nexus', sign=sign('NEXUS SHANTINIKETAN', 'crown', 'ನೆಕ್ಸಸ್ ಶಾಂತಿನಿಕೇತನ'), letters=MALLS())
+stacks(12.9921, 77.7163, 170, 14)
+crowd('HOODI CIRCLE', 'ಹೂಡಿ ವೃತ್ತ', [(12.99212, 77.7156), (12.9922, 77.7172)], [(12.9919, 77.7161), (12.9923, 77.7166), (12.9917, 77.7153)])
+crowd('I T P L', 'ಐ ಟಿ ಪಿ ಎಲ್', [(12.9868, 77.7378), (12.9849, 77.7374)], [(12.9862, 77.7375)])
+carry(12.9930, 77.7170)
+def arches(): gateway('International Tech Park gate', 12.98688, 77.73722, 'INTERNATIONAL TECH PARK')

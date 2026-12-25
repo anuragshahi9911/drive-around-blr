@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Play the game
+    url: https://drivearoundblr.in
+    about: Ride there first and look around.
+  - name: Fix the map itself
+    url: https://www.openstreetmap.org
+    about: A new road, a wrong name or a missing building can be put right on OpenStreetMap, for every map that uses it.
+  - name: The original game, Ride Around SF
+    url: https://github.com/asadbekdev/ride-around-sf
+    about: San Francisco, and bringing the game to another city.

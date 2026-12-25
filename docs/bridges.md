@@ -1,0 +1,9 @@
+# Bridges
+- `pipeline/x_bridges.py` (run after every new `graph.bin`; `audit` lists steep decks): heights every 12 m, columns, foot bridges -> `public/bridges/bridges.bin`. `CLEAR` 6.6 m headroom, `CAP` steepest grade.
+- `src/features/bridges`: `work.ts` builds all in a worker; `roads.ts` girders, crash barriers with painted feet (yellow/black near the ends, white/black between), round piers with caps and bills, lamps every 32 m, ramps' walls, foot bridges (over 3.4 m: steel skywalk with truss, roof, boards; flag 2 = covered); `chain.ts` heights; `shape.ts` mesh builder; `mat.ts` materials; `guard.ts` rails and posts that stop the scooter.
+- Decks of 60 m and more, or trunk roads, are flyovers (barrier at the kerb); shorter ones have pavements over drains. The same rule stands in `roads.ts` (`motor`) and `guard.ts` (`SHORT`).
+- Overture lists many bridges twice: `s2_streets.twins()` hides the second one.
+- The map calls only the spans a bridge. Where a street or a track passes under within 118 m of its end, the street before it becomes the foot of the ramp (`deck_edges()`, `FROM`); too short even so: the grade goes up to 1 in 9 (`cap`). Where a street passes a step before the foot, both lie level there.
+- Long decks that the map lists twice on top of one another are hidden by `double()`: it sets the tunnel flag in `raw/stage/<id>/graph.pkl` and in `world/graph.bin`.
+- Bridges that the map calls cable-stayed (`stayed()`; Krishnarajapuram) have no columns; `x_places3d.py` puts portals and stays there (`places3d/more/stays.ts`; the portals' places and heights are a guess).
+- `pipeline/audit_cross.py`: the air at every crossing of streets, decks, railway and metro, and who should be above whom. `audit_clear.py`: the same over the whole width of the streets, with foot bridges.

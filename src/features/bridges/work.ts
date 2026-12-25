@@ -1,0 +1,9 @@
+/** Builds every bridge once, off the page's thread. */
+import type { Way } from './chain'; import { roads, type Extra } from './roads'; import { PAINT, Shape } from './shape'; import { split } from '../../core/parts';
+/** A lamp for the edge of a flyover: a galvanised post, one arm over the road. */
+function mast() { const s = new Shape(), l = new Shape(), o = (r: number) => Array.from({ length: 6 }, (_, k) => [Math.cos(-k * Math.PI / 3) * r, Math.sin(-k * Math.PI / 3) * r] as [number, number]); s.tint(PAINT.silver2, .95).column(o(.09), 0, 8.2, o(.05)); s.beam([0, 8.1, 0], [1.9, 8.75, 0], .055, .055); s.block(1.7, 8.7, -.14, 2.5, 8.82, .14); l.tint([255, 250, 240]).block(1.8, 8.66, -.11, 2.42, 8.7, .11); return { post: s.done('steel')!, lens: l.done('lens')! }; }
+self.onmessage = (e: MessageEvent) => {
+  const { ways, extra, lift, pave } = e.data as { ways: Way[]; extra: Extra | null; lift: number; pave: number }, out: any = { errors: [], rails: new Float32Array(0), posts: new Float32Array(0), floors: new Float32Array(0) }, t = performance.now();
+  try { const r = roads(ways, extra ?? { c_e: [], c_s: [], c_o: [], c_g: [], c_r: [], c_n: [], f_n: [], f_p: [], f_y: [], f_g: [], f_w: [], f_k: [], ids: [] }, { lift, pave }); for (const p of r.parts) if (p.index.length > 3000) split(p as any, undefined, 8); out.parts = r.parts; out.mast = mast(); out.lamps = new Float32Array(r.lamps); out.rails = new Float32Array(r.rails); out.posts = new Float32Array(r.posts); out.floors = new Float32Array(r.floors); } catch (x: any) { out.errors.push(String(x?.stack ?? x)); }
+  out.ms = Math.round(performance.now() - t); const moved = new Set<ArrayBuffer>(), walk = (v: any) => { if (!v || typeof v !== 'object') return; if (ArrayBuffer.isView(v)) moved.add(v.buffer as ArrayBuffer); else for (const q of Object.values(v)) walk(q); }; walk(out); (self as any).postMessage(out, [...moved]);
+};

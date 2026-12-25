@@ -1,0 +1,35 @@
+{
+  "name": "drive-around-blr",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Ride a scooter around the real Bangalore in your browser. Built on Ride Around SF.",
+  "homepage": "https://drivearoundblr.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anuragshahi9911/drive-around-blr.git"
+  },
+  "bugs": "https://github.com/anuragshahi9911/drive-around-blr/issues",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "preview": "vite preview",
+    "shot": "node tools/shot.mjs",
+    "robot": "node tools/robot.mjs",
+    "building": "node tools/building.mjs"
+  },
+  "dependencies": {
+    "earcut": "^3.2.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/earcut": "^3.0.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
